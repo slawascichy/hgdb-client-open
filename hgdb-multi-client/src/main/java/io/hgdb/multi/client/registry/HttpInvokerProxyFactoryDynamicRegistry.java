@@ -140,13 +140,8 @@ public class HttpInvokerProxyFactoryDynamicRegistry
 		original.put("serviceInterface", clazz);
 		original.put("instanceName", instanceName);
 
-		if (isRemoteSecurityEnabled(instanceName)) {
-			BasicHttpInvokerRequestExecutor executor = getBasicHttpInvokerRequestExecutor(instanceName,
-					/* isRemoteSecurityEnabled */ true);
-			if (executor != null) {
-				original.put("httpInvokerRequestExecutor", executor);
-			}
-		}
+		/* uwierzytelnianie jest zawsze wlaczone (zadanie 260): nazwa klienta i token sa wymagane */
+		original.put("httpInvokerRequestExecutor", getBasicHttpInvokerRequestExecutor(instanceName));
 
 		if (getErrorHandlerClass() != null) {
 			try {
@@ -235,21 +230,23 @@ public class HttpInvokerProxyFactoryDynamicRegistry
 	/**
 	 * @return the {@link #basicHttpInvokerRequestExecutor}
 	 */
-	public BasicHttpInvokerRequestExecutor getBasicHttpInvokerRequestExecutor(String instanceName,
-			boolean isRemoteSecurityEnabled) {
-		if (!isRemoteSecurityEnabled) {
-			return null;
-		}
+	public BasicHttpInvokerRequestExecutor getBasicHttpInvokerRequestExecutor(String instanceName) {
 		synchronized (basicHttpInvokerRequestExecutorLock) {
 			MercuryConfig config = MercuryConfig.getInstance();
 			BasicHttpInvokerRequestExecutor basicHttpInvokerRequestExecutor = basicHttpInvokerRequestExecutorsMap
 					.get(instanceName);
 			if (basicHttpInvokerRequestExecutor == null) {
+				String identifierProp = String.format(ClientConfigParams.WS_SECURITY_IDENTIFIER_PROP, instanceName);
+				String tokenProp = String.format(ClientConfigParams.WS_SECURITY_TOKEN_PROP, instanceName);
+				String identifier = config.get(identifierProp);
+				String token = config.get(tokenProp);
+				if (StringUtils.isBlank(identifier) || StringUtils.isBlank(token)) {
+					throw new IllegalStateException("Brak poswiadczen dla instancji '" + instanceName + "': ustaw "
+							+ identifierProp + " (nazwa klienta) i " + tokenProp + " (token klienta).");
+				}
 				basicHttpInvokerRequestExecutor = new BasicHttpInvokerRequestExecutor();
-				basicHttpInvokerRequestExecutor.setIdentifier(
-						config.get(String.format(ClientConfigParams.WS_SECURITY_IDENTIFIER_PROP, instanceName)));
-				basicHttpInvokerRequestExecutor
-						.setToken(config.get(String.format(ClientConfigParams.WS_SECURITY_TOKEN_PROP, instanceName)));
+				basicHttpInvokerRequestExecutor.setIdentifier(identifier);
+				basicHttpInvokerRequestExecutor.setToken(token);
 
 				int readTimeout = ClientConfigParams.getConnectionReadTimeout();
 				if (ClientConfigParams.DEFAULT_READ_TIMEOUT_MILLISECONDS != readTimeout) {
@@ -263,12 +260,6 @@ public class HttpInvokerProxyFactoryDynamicRegistry
 			}
 			return basicHttpInvokerRequestExecutor;
 		}
-	}
-
-	public boolean isRemoteSecurityEnabled(String instanceName) {
-		String propertyName = String.format(ClientConfigParams.WS_REMOTE_SECURITY_ENABLED_PROP, instanceName);
-		String securityEnabledPropValue = MercuryConfig.getInstance().get(propertyName);
-		return securityEnabledPropValue != null && Boolean.parseBoolean(securityEnabledPropValue);
 	}
 
 	/**
