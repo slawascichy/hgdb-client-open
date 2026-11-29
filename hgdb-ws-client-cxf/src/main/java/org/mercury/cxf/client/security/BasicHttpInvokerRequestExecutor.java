@@ -30,12 +30,12 @@ public class BasicHttpInvokerRequestExecutor extends SimpleHttpInvokerRequestExe
 				String base64 = identifier + ":" + token;
 				credentials = new String(Base64.encodeBase64(base64.getBytes()));
 			} else {
-				credentials = StringUtils.EMPTY;
+				/* serwer zawsze uwierzytelnia wywolania (zadanie 260): brak poswiadczen to blad konfiguracji */
+				throw new IllegalStateException(
+						"Brak poswiadczen: ustaw identyfikator (nazwa klienta) i token klienta uslugi.");
 			}
 		}
-		if (StringUtils.isNotBlank(credentials)) {
-			connection.setRequestProperty("Authorization", "Basic " + credentials);
-		}
+		connection.setRequestProperty("Authorization", "Basic " + credentials);
 		super.prepareConnection(connection, contentLength);
 	}
 

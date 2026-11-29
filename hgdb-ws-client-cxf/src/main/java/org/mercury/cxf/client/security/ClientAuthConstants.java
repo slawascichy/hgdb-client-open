@@ -13,10 +13,7 @@ public class ClientAuthConstants {
 	private ClientAuthConstants() {
 	}
 
-	public static final String WS_DEFAULT_IDENTIFIER = "cxf";
-	public static final String WS_DEFAULT_TOKEN = "secret";
 	public static final String WS_SECURITY_IDENTIFIER_PROP = "mercury.ws.security.identifier";
 	public static final String WS_SECURITY_TOKEN_PROP = "mercury.ws.security.token";
-	public static final String WS_SECURITY_ENABLED_PROP = "mercury.ws.security.enabled";
 
 }

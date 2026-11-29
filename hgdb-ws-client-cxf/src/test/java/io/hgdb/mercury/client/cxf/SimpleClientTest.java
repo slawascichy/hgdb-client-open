@@ -43,13 +43,9 @@ public class SimpleClientTest extends TestCase {
 	public void testSoapSecurityConnection() {
 
 		String identifier = testProperties.getProperty(ClientAuthConstants.WS_SECURITY_IDENTIFIER_PROP);
-		if (StringUtils.isBlank(identifier)) {
-			identifier = ClientAuthConstants.WS_DEFAULT_IDENTIFIER;
-		}
+		assertTrue("Brak mercury.ws.security.identifier w test.properties", StringUtils.isNotBlank(identifier));
 		String token = testProperties.getProperty(ClientAuthConstants.WS_SECURITY_TOKEN_PROP);
-		if (StringUtils.isBlank(token)) {
-			token = ClientAuthConstants.WS_DEFAULT_TOKEN;
-		}
+		assertTrue("Brak mercury.ws.security.token w test.properties", StringUtils.isNotBlank(token));
 		new WSSEUsernameTokenCallback(identifier, token);
 
 		final JaxWsProxyFactoryBean factory = new JaxWsProxyFactoryBean();

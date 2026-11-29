@@ -17,9 +17,6 @@ public class ClientConfigParams {
 	private ClientConfigParams() {
 	}
 
-	public static final String WS_DEFAULT_IDENTIFIER = "cxf";
-	public static final String WS_DEFAULT_TOKEN = "secret";
-
 	public static final String RMI_SERVICE_DEFAULT_PROP = "mercury.rmi.service.default";
 	public static final String RMI_SERVICE_LIST_PROP = "mercury.rmi.service.list";
 	public static final String RMI_DEFAULT_SERVICE = "localhost";
@@ -31,9 +28,13 @@ public class ClientConfigParams {
 	public static final String WS_SERVICE_LIST_PROP = "mercury.ws.service.list";
 	public static final String WS_DEFAULT_SERVICE = "localhost";
 	public static final String WS_REMOTE_SERVICE_URL_PROP = "%s.ws.url";
+	/**
+	 * Nazwa klienta usługi (identyfikator w uwierzytelnianiu Basic i w UsernameToken) oraz jego token. Obie wartości są
+	 * wymagane: serwer zawsze uwierzytelnia wywołania SOAP i zdalne (zadanie 260). To nazwa i token klienta utworzonego
+	 * na serwerze (tabela klientów), a dla węzłów klastra identyfikator i token klastra.
+	 */
 	public static final String WS_SECURITY_IDENTIFIER_PROP = "%s.ws.security.identifier";
 	public static final String WS_SECURITY_TOKEN_PROP = "%s.ws.security.token";
-	public static final String WS_REMOTE_SECURITY_ENABLED_PROP = "%s.ws.security.enabled";
 
 	/**
 	 * Parametr definiujący maksymalną liczbę połączeń w puli połączeń wykorzystywanych do przekierowania ruchu.
